@@ -1,17 +1,27 @@
+import secrets
 import sqlite3
+from datetime import date
 from flask import Flask
-from flask import redirect, render_template, request, session
+from flask import abort, redirect, render_template, request, session
 from werkzeug.security import generate_password_hash, check_password_hash
 import db
 import config
+import workouts
 
 app = Flask(__name__)
 app.secret_key = config.secret_key
 
+def require_login():
+    if "user_id" not in session:
+        abort(403)
+
+def check_csrf():
+    if request.form.get("csrf_token") != session.get("csrf_token"):
+        abort(403)
+
 @app.route("/")
 def index():
-    return render_template("index.html")
-
+    return render_template("index.html", workouts=workouts.get_workouts())
 
 @app.route("/register")
 def register():
@@ -33,26 +43,105 @@ def create():
         return "VIRHE: tunnus on jo varattu"
     return "Tunnus luotu"
 
-
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
         return render_template("login.html")
-    if request.method == "POST":
 
-        username = request.form["username"]
-        password = request.form["password"]
+    username = request.form["username"]
+    password = request.form["password"]
 
-        sql = "SELECT password_hash FROM users WHERE username = ?"
-        password_hash = db.query(sql, [username])[0][0]
+    sql = "SELECT id, password_hash FROM users WHERE username = ?"
+    result = db.query(sql, [username])
+    if not result:
+        return "VIRHE: väärä tunnus tai salasana"
+    user = result[0]
 
-        if check_password_hash(password_hash, password):
-            session["username"] = username
-            return redirect("/")
-        else:
-            return "VIRHE: väärä tunnus tai salasana"
+    if check_password_hash(user["password_hash"], password):
+        session["user_id"] = user["id"]
+        session["username"] = username
+        session["csrf_token"] = secrets.token_hex(16)
+        return redirect("/")
+    return "VIRHE: väärä tunnus tai salasana"
 
 @app.route("/logout")
 def logout():
-    del session["username"]
+    session.pop("user_id", None)
+    session.pop("username", None)
+    session.pop("csrf_token", None)
     return redirect("/")
+
+@app.route("/new_workout")
+def new_workout():
+    require_login()
+    return render_template("new_workout.html")
+
+def read_workout_form():
+    title = request.form["title"].strip()
+    if not title or len(title) > 100:
+        abort(403)
+    description = request.form["description"]
+    if len(description) > 1000:
+        abort(403)
+
+    try:
+        duration = int(request.form["duration"])
+        distance = request.form["distance"]
+        distance = float(distance) if distance else None
+        sent_at = date.fromisoformat(request.form["sent_at"]).isoformat()
+    except ValueError:
+        abort(403)
+    if not 1 <= duration <= 10000:
+        abort(403)
+    if distance is not None and not 0 <= distance <= 10000:
+        abort(403)
+
+    return title, description, duration, distance, sent_at
+
+def get_own_workout(workout_id):
+    workout = workouts.get_workout(workout_id)
+    if not workout:
+        abort(404)
+    if workout["user_id"] != session["user_id"]:
+        abort(403)
+    return workout
+
+@app.route("/create_workout", methods=["POST"])
+def create_workout():
+    require_login()
+    check_csrf()
+    workouts.add_workout(session["user_id"], *read_workout_form())
+    return redirect("/")
+
+@app.route("/workout/<int:workout_id>")
+def show_workout(workout_id):
+    workout = workouts.get_workout(workout_id)
+    if not workout:
+        abort(404)
+    return render_template("show_workout.html", workout=workout)
+
+@app.route("/edit_workout/<int:workout_id>", methods=["GET", "POST"])
+def edit_workout(workout_id):
+    require_login()
+    workout = get_own_workout(workout_id)
+
+    if request.method == "GET":
+        return render_template("edit_workout.html", workout=workout)
+
+    check_csrf()
+    workouts.update_workout(workout_id, *read_workout_form())
+    return redirect("/workout/" + str(workout_id))
+
+@app.route("/remove_workout/<int:workout_id>", methods=["GET", "POST"])
+def remove_workout(workout_id):
+    require_login()
+    workout = get_own_workout(workout_id)
+
+    if request.method == "GET":
+        return render_template("remove_workout.html", workout=workout)
+
+    check_csrf()
+    if "remove" in request.form:
+        workouts.remove_workout(workout_id)
+        return redirect("/")
+    return redirect("/workout/" + str(workout_id))

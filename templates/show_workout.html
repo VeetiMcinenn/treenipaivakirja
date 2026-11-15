@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>{{ workout.title }}</title>
+</head>
+
+<body>
+  <h1>{{ workout.title }}</h1>
+  <p>Käyttäjä: {{ workout.username }}</p>
+  <p>Päivämäärä: {{ workout.sent_at }}</p>
+  <p>Kesto: {{ workout.duration }} min</p>
+  {% if workout.distance %}
+  <p>Matka: {{ workout.distance }} km</p>
+  {% endif %}
+  <p>{{ workout.description }}</p>
+  {% if session.user_id == workout.user_id %}
+  <p>
+    <a href="/edit_workout/{{ workout.id }}">Muokkaa</a>
+    <a href="/remove_workout/{{ workout.id }}">Poista</a>
+  </p>
+  {% endif %}
+  <p><a href="/">Takaisin</a></p>
+</body>
+
+</html>

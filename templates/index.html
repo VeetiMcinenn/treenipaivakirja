@@ -6,20 +6,33 @@
 </head>
 
 <body>
-    <h1>Treenipäiväkirja</h1>
+  <h1>Treenipäiväkirja</h1>
 
-  {% if session.username %}
+  {% if session.user_id %}
   <p>
     Olet kirjautunut nimellä {{ session.username }}
   </p>
-    {% endif %}
-<p>
+  <p>
+    <a href="/new_workout">Lisää harjoitus</a>
+    <a href="/logout">Kirjaudu ulos</a>
+  </p>
+  {% else %}
+  <p>
     <a href="/login">Kirjaudu sisään</a>
     <a href="/register">Luo tunnus</a>
-    <a href="/logout">Kirjaudu ulos</a>
-</p>
+  </p>
+  {% endif %}
 
-
+  <h2>Harjoitukset</h2>
+  <ul>
+    {% for workout in workouts %}
+    <li>
+      <a href="/workout/{{ workout.id }}">{{ workout.title }}</a>
+      – {{ workout.username }}, {{ workout.sent_at }}, {{ workout.duration }} min
+      {% if workout.distance %}, {{ workout.distance }} km{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
 </body>
 
 </html>

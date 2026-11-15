@@ -1,0 +1,31 @@
+import db
+
+def add_workout(user_id, title, description, duration, distance, sent_at):
+    sql = """INSERT INTO workouts (user_id, title, description, duration, distance, sent_at)
+             VALUES (?, ?, ?, ?, ?, ?)"""
+    db.execute(sql, [user_id, title, description, duration, distance, sent_at])
+
+def get_workouts():
+    sql = """SELECT w.id, w.title, w.duration, w.distance, w.sent_at,
+                    u.id user_id, u.username
+             FROM workouts w JOIN users u ON w.user_id = u.id
+             ORDER BY w.sent_at DESC, w.id DESC"""
+    return db.query(sql)
+
+def get_workout(workout_id):
+    sql = """SELECT w.id, w.title, w.description, w.duration, w.distance, w.sent_at,
+                    u.id user_id, u.username
+             FROM workouts w JOIN users u ON w.user_id = u.id
+             WHERE w.id = ?"""
+    result = db.query(sql, [workout_id])
+    return result[0] if result else None
+
+def update_workout(workout_id, title, description, duration, distance, sent_at):
+    sql = """UPDATE workouts SET title = ?, description = ?, duration = ?,
+                                 distance = ?, sent_at = ?
+             WHERE id = ?"""
+    db.execute(sql, [title, description, duration, distance, sent_at, workout_id])
+
+def remove_workout(workout_id):
+    sql = "DELETE FROM workouts WHERE id = ?"
+    db.execute(sql, [workout_id])

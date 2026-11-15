@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Muokkaa harjoitusta</title>
+</head>
+
+<body>
+  <h1>Muokkaa harjoitusta</h1>
+  <form action="/edit_workout/{{ workout.id }}" method="post">
+    <p>
+      <label for="title">Otsikko</label>:<br />
+      <input type="text" name="title" id="title" value="{{ workout.title }}" maxlength="100" required />
+    </p>
+    <p>
+      <label for="description">Kuvaus</label>:<br />
+      <textarea name="description" id="description" rows="5" cols="40" maxlength="1000">{{ workout.description }}</textarea>
+    </p>
+    <p>
+      <label for="duration">Kesto (min)</label>:<br />
+      <input type="number" name="duration" id="duration" value="{{ workout.duration }}" min="1" max="10000" required />
+    </p>
+    <p>
+      <label for="distance">Matka (km)</label>:<br />
+      <input type="number" name="distance" id="distance" value="{{ workout.distance if workout.distance is not none }}" step="0.01" min="0" max="10000" />
+    </p>
+    <p>
+      <label for="sent_at">Päivämäärä</label>:<br />
+      <input type="date" name="sent_at" id="sent_at" value="{{ workout.sent_at }}" required />
+    </p>
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+    <input type="submit" value="Tallenna" />
+  </form>
+  <p><a href="/workout/{{ workout.id }}">Takaisin</a></p>
+</body>
+
+</html>

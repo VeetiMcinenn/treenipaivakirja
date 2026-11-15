@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Poista harjoitus</title>
+</head>
+
+<body>
+  <h1>Poista harjoitus</h1>
+  <p>Haluatko varmasti poistaa harjoituksen {{ workout.title }}?</p>
+  <form action="/remove_workout/{{ workout.id }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+    <input type="submit" name="remove" value="Poista" />
+    <input type="submit" name="back" value="Takaisin" />
+  </form>
+</body>
+
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Uusi harjoitus</title>
+</head>
+
+<body>
+  <h1>Uusi harjoitus</h1>
+  <form action="/create_workout" method="post">
+    <p>
+      <label for="title">Otsikko</label>:<br />
+      <input type="text" name="title" id="title" maxlength="100" required />
+    </p>
+    <p>
+      <label for="description">Kuvaus</label>:<br />
+      <textarea name="description" id="description" rows="5" cols="40" maxlength="1000"></textarea>
+    </p>
+    <p>
+      <label for="duration">Kesto (min)</label>:<br />
+      <input type="number" name="duration" id="duration" min="1" max="10000" required />
+    </p>
+    <p>
+      <label for="distance">Matka (km)</label>:<br />
+      <input type="number" name="distance" id="distance" step="0.01" min="0" max="10000" />
+    </p>
+    <p>
+      <label for="sent_at">Päivämäärä</label>:<br />
+      <input type="date" name="sent_at" id="sent_at" required />
+    </p>
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+    <input type="submit" value="Tallenna" />
+  </form>
+  <p><a href="/">Takaisin</a></p>
+</body>
+
+</html>
