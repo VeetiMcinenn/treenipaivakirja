@@ -71,6 +71,16 @@ def logout():
     session.pop("csrf_token", None)
     return redirect("/")
 
+@app.route("/search")
+def search():
+    query = request.args.get("query")
+    if query:
+        results = workouts.find_workouts(query)
+    else:
+        query = ""
+        results = []
+    return render_template("search.html", query=query, results=results)
+
 @app.route("/new_workout")
 def new_workout():
     require_login()
