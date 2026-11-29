@@ -7,6 +7,9 @@
 
 <body>
   <h1>{{ workout.title }}</h1>
+  {% for message in get_flashed_messages() %}
+  <p><b>{{ message }}</b></p>
+  {% endfor %}
   <p>Käyttäjä: <a href="/user/{{ workout.user_id }}">{{ workout.username }}</a></p>
   <p>Päivämäärä: {{ workout.sent_at }}</p>
   <p>Kesto: {{ workout.duration }} min</p>

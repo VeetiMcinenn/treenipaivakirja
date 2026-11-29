@@ -204,7 +204,8 @@ def create_comment():
         abort(403)
     content = request.form["content"].strip()
     if not content or len(content) > 1000:
-        abort(403)
+        flash("VIRHE: kommentissa tulee olla 1–1000 merkkiä")
+        return redirect("/workout/" + str(workout["id"]))
 
     workouts.add_comment(workout["id"], session["user_id"], content)
     return redirect("/workout/" + str(workout["id"]))
