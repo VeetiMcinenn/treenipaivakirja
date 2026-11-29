@@ -14,10 +14,13 @@
     <a href="/logout">Kirjaudu ulos</a>
   </p>
   {% else %}
+  {% for message in get_flashed_messages() %}
+  <p><b>{{ message }}</b></p>
+  {% endfor %}
   <form action="/login" method="post">
     <p>
       Tunnus: <br />
-      <input type="text" name="username" />
+      <input type="text" name="username" value="{{ filled.username }}" />
     </p>
     <p>
       Salasana: <br />

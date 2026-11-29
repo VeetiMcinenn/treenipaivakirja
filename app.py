@@ -59,7 +59,7 @@ def create():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
-        return render_template("login.html")
+        return render_template("login.html", filled={})
 
     username = request.form["username"]
     password = request.form["password"]
@@ -70,7 +70,8 @@ def login():
         session["username"] = username
         session["csrf_token"] = secrets.token_hex(16)
         return redirect("/")
-    return "VIRHE: väärä tunnus tai salasana"
+    flash("VIRHE: väärä tunnus tai salasana")
+    return render_template("login.html", filled={"username": username})
 
 @app.route("/logout")
 def logout():
