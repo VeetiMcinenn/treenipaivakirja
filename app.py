@@ -1,3 +1,4 @@
+import re
 import secrets
 import sqlite3
 from datetime import date
@@ -35,8 +36,10 @@ def create():
     password2 = request.form["password2"]
 
     errors = []
-    if not username.strip() or len(username) > 16:
-        errors.append("VIRHE: tunnuksessa tulee olla 1–16 merkkiä")
+    if not 3 <= len(username) <= 16:
+        errors.append("VIRHE: tunnuksessa tulee olla 3–16 merkkiä")
+    if not re.fullmatch(r"[\w-]*", username):
+        errors.append("VIRHE: tunnuksessa saa olla vain kirjaimia, numeroita sekä merkkejä _ ja -")
     if not password1:
         errors.append("VIRHE: salasana puuttuu")
     if password1 != password2:

@@ -11,8 +11,8 @@
   {% endfor %}
   <form action="/create" method="post">
     <p>
-      Tunnus: <br/>
-      <input type="text" name="username" value="{{ filled.username }}" maxlength="16" required />
+      Tunnus (3–16 merkkiä: kirjaimia, numeroita, _ tai -): <br/>
+      <input type="text" name="username" value="{{ filled.username }}" minlength="3" maxlength="16" required />
     </p>
     <p>
       Salasana: <br />
