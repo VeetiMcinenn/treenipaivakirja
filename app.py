@@ -40,8 +40,8 @@ def create():
         errors.append("VIRHE: tunnuksessa tulee olla 3–16 merkkiä")
     if not re.fullmatch(r"[\w-]*", username):
         errors.append("VIRHE: tunnuksessa saa olla vain kirjaimia, numeroita sekä merkkejä _ ja -")
-    if not password1:
-        errors.append("VIRHE: salasana puuttuu")
+    if not 8 <= len(password1) <= 100:
+        errors.append("VIRHE: salasanassa tulee olla 8–100 merkkiä")
     if password1 != password2:
         errors.append("VIRHE: salasanat eivät ole samat")
     if errors:
