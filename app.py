@@ -35,6 +35,10 @@ def create():
     username = request.form["username"]
     password1 = request.form["password1"]
     password2 = request.form["password2"]
+    if not username.strip() or len(username) > 16:
+        abort(403)
+    if not password1:
+        abort(403)
     if password1 != password2:
         return "VIRHE: salasanat eivät ole samat"
     password_hash = generate_password_hash(password1)
