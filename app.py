@@ -2,7 +2,7 @@ import secrets
 import sqlite3
 from datetime import date
 from flask import Flask
-from flask import abort, redirect, render_template, request, session
+from flask import abort, flash, redirect, render_template, request, session
 import config
 import workouts
 import users
@@ -26,23 +26,31 @@ def index():
 
 @app.route("/register")
 def register():
-    return render_template("register.html")
+    return render_template("register.html", filled={})
 
 @app.route("/create", methods=["POST"])
 def create():
     username = request.form["username"]
     password1 = request.form["password1"]
     password2 = request.form["password2"]
+
+    errors = []
     if not username.strip() or len(username) > 16:
-        abort(403)
+        errors.append("VIRHE: tunnuksessa tulee olla 1–16 merkkiä")
     if not password1:
-        abort(403)
+        errors.append("VIRHE: salasana puuttuu")
     if password1 != password2:
-        return "VIRHE: salasanat eivät ole samat"
+        errors.append("VIRHE: salasanat eivät ole samat")
+    if errors:
+        for error in errors:
+            flash(error)
+        return render_template("register.html", filled={"username": username})
+
     try:
         users.create_user(username, password1)
     except sqlite3.IntegrityError:
-        return "VIRHE: tunnus on jo varattu"
+        flash("VIRHE: tunnus on jo varattu")
+        return render_template("register.html", filled={"username": username})
     return "Tunnus luotu"
 
 @app.route("/login", methods=["GET", "POST"])
