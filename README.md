@@ -21,7 +21,7 @@ Tällä hetkellä sovelluksessa toimivat:
 - harjoituksen lisääminen, muokkaaminen ja poistaminen (vain omat harjoitukset)
 - kaikkien harjoitusten listaus etusivulla ja yksittäisen harjoituksen sivu
 - harjoitusten haku hakusanalla otsikosta ja kuvauksesta
-- käyttäjäsivut, jotka näyttävät käyttäjän tilastot (harjoitusten määrä, harjoitusaika ja matka yhteensä, ensimmäisen ja viimeisimmän harjoituksen päivämäärä) sekä käyttäjän lisäämät harjoitukset
+- käyttäjäsivut, jotka näyttävät käyttäjän tilastot (harjoitusten määrä, harjoitusaika ja matka yhteensä, ensimmäisen ja viimeisimmän harjoituksen päivämäärä sekä lempilajit) ja käyttäjän lisäämät harjoitukset
 - harjoituksen luokittelu: harjoitukselle voi valita lajin (esim. juoksu, kuntosali) ja intensiteetin (kevyt, kohtalainen, raskas). Kustakin luokittelusta voi valita yhden tai useamman vaihtoehdon. Vaihtoehdot on määritelty tietokannassa (tiedosto `init.sql`).
 - kommenttien kirjoittaminen omiin ja muiden käyttäjien harjoituksiin
 

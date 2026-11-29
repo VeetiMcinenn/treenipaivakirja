@@ -78,9 +78,10 @@ def show_user(user_id):
     if not user:
         abort(404)
     stats = users.get_stats(user_id)
+    favorite_sports = users.get_favorite_sports(user_id)
     user_workouts = users.get_workouts(user_id)
     return render_template("show_user.html", user=user, stats=stats,
-                           workouts=user_workouts)
+                           favorite_sports=favorite_sports, workouts=user_workouts)
 
 @app.route("/search")
 def search():

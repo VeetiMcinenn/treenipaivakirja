@@ -17,6 +17,14 @@
     <li>Ensimmäinen harjoitus: {{ stats.first_workout }}</li>
     <li>Viimeisin harjoitus: {{ stats.last_workout }}</li>
     {% endif %}
+    {% if favorite_sports %}
+    <li>
+      Lempilajit:
+      {% for sport in favorite_sports %}
+      {{ sport.value }} ({{ sport.workout_count }}){{ "," if not loop.last }}
+      {% endfor %}
+    </li>
+    {% endif %}
   </ul>
 
   <h2>Harjoitukset</h2>

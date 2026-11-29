@@ -21,3 +21,15 @@ def get_stats(user_id):
              FROM workouts
              WHERE user_id = ?"""
     return db.query(sql, [user_id])[0]
+
+def get_favorite_sports(user_id):
+    sql = """SELECT c.value, COUNT(*) workout_count
+             FROM workouts w, workout_classes wc, classes c
+             WHERE w.id = wc.workout_id AND
+                   wc.class_id = c.id AND
+                   c.title = 'Laji' AND
+                   w.user_id = ?
+             GROUP BY c.id, c.value
+             ORDER BY workout_count DESC, c.id
+             LIMIT 3"""
+    return db.query(sql, [user_id])
