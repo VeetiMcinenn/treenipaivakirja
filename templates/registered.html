@@ -9,6 +9,7 @@
   <h1>Tunnus luotu</h1>
   <p>Tunnus {{ username }} on luotu. Voit nyt kirjautua sisään.</p>
   <form action="/login" method="get">
+    <input type="hidden" name="username" value="{{ username }}" />
     <input type="submit" value="Kirjaudu sisään" />
   </form>
   <p><a href="/">Etusivulle</a></p>
