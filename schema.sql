@@ -13,3 +13,16 @@ CREATE TABLE workouts (
     distance REAL,         -- km, can be NULL for gym etc.
     sent_at TEXT           -- workout date
 );
+
+CREATE TABLE classes (
+    id INTEGER PRIMARY KEY,
+    title TEXT,
+    value TEXT
+);
+
+CREATE TABLE workout_classes (
+    id INTEGER PRIMARY KEY,
+    workout_id INTEGER REFERENCES workouts,
+    class_id INTEGER REFERENCES classes,
+    UNIQUE(workout_id, class_id)
+);

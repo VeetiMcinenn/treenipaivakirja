@@ -95,7 +95,7 @@ def search():
 @app.route("/new_workout")
 def new_workout():
     require_login()
-    return render_template("new_workout.html")
+    return render_template("new_workout.html", classes=workouts.get_all_classes())
 
 def read_workout_form():
     title = request.form["title"].strip()
@@ -119,6 +119,17 @@ def read_workout_form():
 
     return title, description, duration, distance, sent_at
 
+def read_classes():
+    valid_ids = set()
+    for options in workouts.get_all_classes().values():
+        for option in options:
+            valid_ids.add(str(option["id"]))
+
+    class_ids = set(request.form.getlist("classes"))
+    if not class_ids <= valid_ids:
+        abort(403)
+    return [int(class_id) for class_id in class_ids]
+
 def get_own_workout(workout_id):
     workout = workouts.get_workout(workout_id)
     if not workout:
@@ -131,7 +142,10 @@ def get_own_workout(workout_id):
 def create_workout():
     require_login()
     check_csrf()
-    workouts.add_workout(session["user_id"], *read_workout_form())
+    workout_data = read_workout_form()
+    class_ids = read_classes()
+    workout_id = workouts.add_workout(session["user_id"], *workout_data)
+    workouts.update_classes(workout_id, class_ids)
     return redirect("/")
 
 @app.route("/workout/<int:workout_id>")
@@ -139,7 +153,8 @@ def show_workout(workout_id):
     workout = workouts.get_workout(workout_id)
     if not workout:
         abort(404)
-    return render_template("show_workout.html", workout=workout)
+    classes = workouts.get_classes(workout_id)
+    return render_template("show_workout.html", workout=workout, classes=classes)
 
 @app.route("/edit_workout/<int:workout_id>", methods=["GET", "POST"])
 def edit_workout(workout_id):
@@ -147,10 +162,15 @@ def edit_workout(workout_id):
     workout = get_own_workout(workout_id)
 
     if request.method == "GET":
-        return render_template("edit_workout.html", workout=workout)
+        return render_template("edit_workout.html", workout=workout,
+                               classes=workouts.get_all_classes(),
+                               class_ids=workouts.get_class_ids(workout_id))
 
     check_csrf()
-    workouts.update_workout(workout_id, *read_workout_form())
+    workout_data = read_workout_form()
+    class_ids = read_classes()
+    workouts.update_workout(workout_id, *workout_data)
+    workouts.update_classes(workout_id, class_ids)
     return redirect("/workout/" + str(workout_id))
 
 @app.route("/remove_workout/<int:workout_id>", methods=["GET", "POST"])

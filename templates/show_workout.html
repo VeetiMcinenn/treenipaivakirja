@@ -13,6 +13,9 @@
   {% if workout.distance %}
   <p>Matka: {{ workout.distance }} km</p>
   {% endif %}
+  {% for class in classes %}
+  <p>{{ class.title }}: {{ class.class_values }}</p>
+  {% endfor %}
   <p>{{ workout.description }}</p>
   {% if session.user_id == workout.user_id %}
   <p>
