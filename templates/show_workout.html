@@ -23,6 +23,34 @@
     <a href="/remove_workout/{{ workout.id }}">Poista</a>
   </p>
   {% endif %}
+
+  <h2>Kommentit</h2>
+  {% if comments %}
+  <ul>
+    {% for comment in comments %}
+    <li>
+      <a href="/user/{{ comment.user_id }}">{{ comment.username }}</a> ({{ comment.sent_at }}):<br />
+      {{ comment.content }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Ei vielä kommentteja.</p>
+  {% endif %}
+
+  {% if session.user_id %}
+  <form action="/create_comment" method="post">
+    <p>
+      <label for="content">Uusi kommentti</label>:<br />
+      <textarea name="content" id="content" rows="4" cols="40" maxlength="1000" required></textarea>
+    </p>
+    <input type="hidden" name="workout_id" value="{{ workout.id }}" />
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+    <input type="submit" value="Lähetä kommentti" />
+  </form>
+  {% else %}
+  <p><a href="/login">Kirjaudu sisään</a>, jos haluat kommentoida.</p>
+  {% endif %}
   <p><a href="/">Takaisin</a></p>
 </body>
 

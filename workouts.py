@@ -37,6 +37,18 @@ def update_classes(workout_id, class_ids):
     for class_id in class_ids:
         db.execute(sql, [workout_id, class_id])
 
+def add_comment(workout_id, user_id, content):
+    sql = """INSERT INTO comments (workout_id, user_id, content, sent_at)
+             VALUES (?, ?, ?, datetime('now'))"""
+    db.execute(sql, [workout_id, user_id, content])
+
+def get_comments(workout_id):
+    sql = """SELECT c.content, c.sent_at, u.id user_id, u.username
+             FROM comments c, users u
+             WHERE c.user_id = u.id AND c.workout_id = ?
+             ORDER BY c.id"""
+    return db.query(sql, [workout_id])
+
 def get_workouts():
     sql = """SELECT w.id, w.title, w.duration, w.distance, w.sent_at,
                     u.id user_id, u.username
@@ -59,6 +71,8 @@ def update_workout(workout_id, title, description, duration, distance, sent_at):
     db.execute(sql, [title, description, duration, distance, sent_at, workout_id])
 
 def remove_workout(workout_id):
+    sql = "DELETE FROM comments WHERE workout_id = ?"
+    db.execute(sql, [workout_id])
     sql = "DELETE FROM workout_classes WHERE workout_id = ?"
     db.execute(sql, [workout_id])
     sql = "DELETE FROM workouts WHERE id = ?"

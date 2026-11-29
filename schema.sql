@@ -26,3 +26,11 @@ CREATE TABLE workout_classes (
     class_id INTEGER REFERENCES classes,
     UNIQUE(workout_id, class_id)
 );
+
+CREATE TABLE comments (
+    id INTEGER PRIMARY KEY,
+    workout_id INTEGER REFERENCES workouts,
+    user_id INTEGER REFERENCES users,
+    content TEXT,
+    sent_at TEXT
+);
