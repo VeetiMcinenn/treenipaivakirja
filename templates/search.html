@@ -22,7 +22,7 @@
     {% for workout in results %}
     <li>
       <a href="/workout/{{ workout.id }}">{{ workout.title }}</a>
-      – {{ workout.username }}, {{ workout.sent_at }}, {{ workout.duration }} min
+      – <a href="/user/{{ workout.user_id }}">{{ workout.username }}</a>, {{ workout.sent_at }}, {{ workout.duration }} min
       {% if workout.distance %}, {{ workout.distance }} km{% endif %}
     </li>
     {% endfor %}

@@ -10,7 +10,7 @@
 
   {% if session.user_id %}
   <p>
-    Olet kirjautunut nimellä {{ session.username }}
+    Olet kirjautunut nimellä <a href="/user/{{ session.user_id }}">{{ session.username }}</a>
   </p>
   <p>
     <a href="/new_workout">Lisää harjoitus</a>
@@ -32,7 +32,7 @@
     {% for workout in workouts %}
     <li>
       <a href="/workout/{{ workout.id }}">{{ workout.title }}</a>
-      – {{ workout.username }}, {{ workout.sent_at }}, {{ workout.duration }} min
+      – <a href="/user/{{ workout.user_id }}">{{ workout.username }}</a>, {{ workout.sent_at }}, {{ workout.duration }} min
       {% if workout.distance %}, {{ workout.distance }} km{% endif %}
     </li>
     {% endfor %}

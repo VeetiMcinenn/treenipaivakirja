@@ -7,7 +7,7 @@
 
 <body>
   <h1>{{ workout.title }}</h1>
-  <p>Käyttäjä: {{ workout.username }}</p>
+  <p>Käyttäjä: <a href="/user/{{ workout.user_id }}">{{ workout.username }}</a></p>
   <p>Päivämäärä: {{ workout.sent_at }}</p>
   <p>Kesto: {{ workout.duration }} min</p>
   {% if workout.distance %}

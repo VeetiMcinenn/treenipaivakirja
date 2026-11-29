@@ -7,6 +7,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import db
 import config
 import workouts
+import users
 
 app = Flask(__name__)
 app.secret_key = config.secret_key
@@ -70,6 +71,16 @@ def logout():
     session.pop("username", None)
     session.pop("csrf_token", None)
     return redirect("/")
+
+@app.route("/user/<int:user_id>")
+def show_user(user_id):
+    user = users.get_user(user_id)
+    if not user:
+        abort(404)
+    stats = users.get_stats(user_id)
+    user_workouts = users.get_workouts(user_id)
+    return render_template("show_user.html", user=user, stats=stats,
+                           workouts=user_workouts)
 
 @app.route("/search")
 def search():
