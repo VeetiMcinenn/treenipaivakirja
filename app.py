@@ -54,7 +54,7 @@ def create():
     except sqlite3.IntegrityError:
         flash("VIRHE: tunnus on jo varattu")
         return render_template("register.html", filled={"username": username})
-    return "Tunnus luotu"
+    return render_template("registered.html", username=username)
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
