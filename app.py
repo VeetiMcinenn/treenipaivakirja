@@ -3,8 +3,6 @@ import sqlite3
 from datetime import date
 from flask import Flask
 from flask import abort, redirect, render_template, request, session
-from werkzeug.security import check_password_hash
-import db
 import config
 import workouts
 import users
@@ -55,14 +53,9 @@ def login():
     username = request.form["username"]
     password = request.form["password"]
 
-    sql = "SELECT id, password_hash FROM users WHERE username = ?"
-    result = db.query(sql, [username])
-    if not result:
-        return "VIRHE: väärä tunnus tai salasana"
-    user = result[0]
-
-    if check_password_hash(user["password_hash"], password):
-        session["user_id"] = user["id"]
+    user_id = users.check_login(username, password)
+    if user_id:
+        session["user_id"] = user_id
         session["username"] = username
         session["csrf_token"] = secrets.token_hex(16)
         return redirect("/")
