@@ -29,7 +29,7 @@
     </p>
     <p>
       <label for="sent_at">Päivämäärä</label>:<br />
-      <input type="date" name="sent_at" id="sent_at" value="{{ filled.sent_at }}" required />
+      <input type="date" name="sent_at" id="sent_at" value="{{ filled.sent_at }}" max="{{ today }}" required />
     </p>
     {% for title in classes %}
     <fieldset>

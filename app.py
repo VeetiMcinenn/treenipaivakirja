@@ -106,7 +106,7 @@ def search():
 def new_workout():
     require_login()
     return render_template("new_workout.html", classes=workouts.get_all_classes(),
-                           filled={}, class_ids=[])
+                           filled={}, class_ids=[], today=date.today().isoformat())
 
 def parse_number(text, number_type):
     try:
@@ -140,6 +140,8 @@ def read_workout_form():
         errors.append("VIRHE: matkan tulee olla luku väliltä 0–10000 km")
     if sent_at is None:
         errors.append("VIRHE: päivämäärä puuttuu tai on virheellinen")
+    elif sent_at > date.today():
+        errors.append("VIRHE: päivämäärä ei voi olla tulevaisuudessa")
 
     if errors:
         for error in errors:
@@ -174,7 +176,8 @@ def create_workout():
     workout_data = read_workout_form()
     if not workout_data:
         return render_template("new_workout.html", classes=workouts.get_all_classes(),
-                               filled=request.form, class_ids=class_ids)
+                               filled=request.form, class_ids=class_ids,
+                               today=date.today().isoformat())
     workout_id = workouts.add_workout(session["user_id"], *workout_data)
     workouts.update_classes(workout_id, class_ids)
     return redirect("/")
@@ -233,14 +236,16 @@ def edit_workout(workout_id):
     if request.method == "GET":
         return render_template("edit_workout.html", workout=workout, filled=workout,
                                classes=workouts.get_all_classes(),
-                               class_ids=workouts.get_class_ids(workout_id))
+                               class_ids=workouts.get_class_ids(workout_id),
+                               today=date.today().isoformat())
 
     check_csrf()
     class_ids = read_classes()
     workout_data = read_workout_form()
     if not workout_data:
         return render_template("edit_workout.html", workout=workout, filled=request.form,
-                               classes=workouts.get_all_classes(), class_ids=class_ids)
+                               classes=workouts.get_all_classes(), class_ids=class_ids,
+                               today=date.today().isoformat())
     workouts.update_workout(workout_id, *workout_data)
     workouts.update_classes(workout_id, class_ids)
     return redirect("/workout/" + str(workout_id))
