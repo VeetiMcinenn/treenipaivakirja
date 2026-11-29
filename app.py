@@ -156,8 +156,10 @@ def show_workout(workout_id):
         abort(404)
     classes = workouts.get_classes(workout_id)
     comments = workouts.get_comments(workout_id)
+    likes = workouts.get_likes(workout_id)
+    liked = workouts.has_liked(workout_id, session.get("user_id"))
     return render_template("show_workout.html", workout=workout, classes=classes,
-                           comments=comments)
+                           comments=comments, likes=likes, liked=liked)
 
 @app.route("/create_comment", methods=["POST"])
 def create_comment():
@@ -172,6 +174,25 @@ def create_comment():
         abort(403)
 
     workouts.add_comment(workout["id"], session["user_id"], content)
+    return redirect("/workout/" + str(workout["id"]))
+
+@app.route("/like_workout", methods=["POST"])
+def like_workout():
+    require_login()
+    check_csrf()
+
+    workout = workouts.get_workout(request.form["workout_id"])
+    if not workout:
+        abort(403)
+    if workout["user_id"] == session["user_id"]:
+        abort(403)
+
+    if "like" in request.form:
+        workouts.add_like(workout["id"], session["user_id"])
+    elif "unlike" in request.form:
+        workouts.remove_like(workout["id"], session["user_id"])
+    else:
+        abort(403)
     return redirect("/workout/" + str(workout["id"]))
 
 @app.route("/edit_workout/<int:workout_id>", methods=["GET", "POST"])

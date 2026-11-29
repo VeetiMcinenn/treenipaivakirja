@@ -17,10 +17,13 @@ def get_stats(user_id):
                     SUM(duration) total_duration,
                     ROUND(SUM(distance), 2) total_distance,
                     MIN(sent_at) first_workout,
-                    MAX(sent_at) last_workout
+                    MAX(sent_at) last_workout,
+                    (SELECT COUNT(*)
+                     FROM likes l, workouts w
+                     WHERE l.workout_id = w.id AND w.user_id = ?) like_count
              FROM workouts
              WHERE user_id = ?"""
-    return db.query(sql, [user_id])[0]
+    return db.query(sql, [user_id, user_id])[0]
 
 def get_favorite_sports(user_id):
     sql = """SELECT c.value, COUNT(*) workout_count

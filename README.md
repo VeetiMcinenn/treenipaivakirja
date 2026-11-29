@@ -21,9 +21,10 @@ Tällä hetkellä sovelluksessa toimivat:
 - harjoituksen lisääminen, muokkaaminen ja poistaminen (vain omat harjoitukset)
 - kaikkien harjoitusten listaus etusivulla ja yksittäisen harjoituksen sivu
 - harjoitusten haku hakusanalla otsikosta ja kuvauksesta
-- käyttäjäsivut, jotka näyttävät käyttäjän tilastot (harjoitusten määrä, harjoitusaika ja matka yhteensä, ensimmäisen ja viimeisimmän harjoituksen päivämäärä sekä lempilajit) ja käyttäjän lisäämät harjoitukset
+- käyttäjäsivut, jotka näyttävät käyttäjän tilastot (harjoitusten määrä, harjoitusaika ja matka yhteensä, ensimmäisen ja viimeisimmän harjoituksen päivämäärä, saadut tykkäykset sekä lempilajit) ja käyttäjän lisäämät harjoitukset
 - harjoituksen luokittelu: harjoitukselle voi valita lajin (esim. juoksu, kuntosali) ja intensiteetin (kevyt, kohtalainen, raskas). Kustakin luokittelusta voi valita yhden tai useamman vaihtoehdon. Vaihtoehdot on määritelty tietokannassa (tiedosto `init.sql`).
 - kommenttien kirjoittaminen omiin ja muiden käyttäjien harjoituksiin
+- tykkääminen muiden käyttäjien harjoituksista (tykkäyksen voi myös perua)
 
 ## Sovelluksen käynnistäminen
 
@@ -71,4 +72,4 @@ Sovellus on tämän jälkeen käytettävissä osoitteessa `http://127.0.0.1:5000
 4. Kokeile hakua linkistä *Hae harjoituksia*. Haku etsii hakusanaa harjoituksen otsikosta ja kuvauksesta.
 5. Avaa oma käyttäjäsivusi painamalla etusivulla omaa käyttäjänimeäsi. Sivulla näkyvät tilastosi ja lisäämäsi harjoitukset. Myös muiden käyttäjien nimet ovat linkkejä heidän käyttäjäsivuilleen.
 6. Luo toinen tunnus ja tarkista, että toisen käyttäjän harjoitukset näkyvät mutta niitä ei voi muokata.
-7. Kirjoita toisella tunnuksella kommentti ensimmäisen käyttäjän harjoitukseen. Kommentti näkyy harjoituksen sivulla kaikille.
+7. Kirjoita toisella tunnuksella kommentti ensimmäisen käyttäjän harjoitukseen ja tykkää harjoituksesta. Kommentti ja tykkäys näkyvät harjoituksen sivulla kaikille, ja tykkäys näkyy myös ensimmäisen käyttäjän käyttäjäsivulla. Omasta harjoituksesta ei voi tykätä.

@@ -16,6 +16,7 @@
     <li>Matka yhteensä: {{ stats.total_distance or 0 }} km</li>
     <li>Ensimmäinen harjoitus: {{ stats.first_workout }}</li>
     <li>Viimeisin harjoitus: {{ stats.last_workout }}</li>
+    <li>Saadut tykkäykset: {{ stats.like_count }}</li>
     {% endif %}
     {% if favorite_sports %}
     <li>

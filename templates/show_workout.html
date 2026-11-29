@@ -24,6 +24,24 @@
   </p>
   {% endif %}
 
+  <p>
+    Tykkäyksiä: {{ likes | count }}
+    {% if likes %}
+    ({% for like in likes %}<a href="/user/{{ like.user_id }}">{{ like.username }}</a>{{ ", " if not loop.last }}{% endfor %})
+    {% endif %}
+  </p>
+  {% if session.user_id and session.user_id != workout.user_id %}
+  <form action="/like_workout" method="post">
+    <input type="hidden" name="workout_id" value="{{ workout.id }}" />
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+    {% if liked %}
+    <input type="submit" name="unlike" value="Peru tykkäys" />
+    {% else %}
+    <input type="submit" name="like" value="Tykkää" />
+    {% endif %}
+  </form>
+  {% endif %}
+
   <h2>Kommentit</h2>
   {% if comments %}
   <ul>

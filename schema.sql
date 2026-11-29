@@ -34,3 +34,10 @@ CREATE TABLE comments (
     content TEXT,
     sent_at TEXT
 );
+
+CREATE TABLE likes (
+    id INTEGER PRIMARY KEY,
+    workout_id INTEGER REFERENCES workouts,
+    user_id INTEGER REFERENCES users,
+    UNIQUE(workout_id, user_id)
+);
