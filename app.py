@@ -17,7 +17,9 @@ def require_login():
         abort(403)
 
 def check_csrf():
-    if request.form.get("csrf_token") != session.get("csrf_token"):
+    if "csrf_token" not in request.form or "csrf_token" not in session:
+        abort(403)
+    if request.form["csrf_token"] != session["csrf_token"]:
         abort(403)
 
 @app.route("/")
