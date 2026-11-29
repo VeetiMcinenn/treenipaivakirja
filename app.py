@@ -105,29 +105,47 @@ def search():
 @app.route("/new_workout")
 def new_workout():
     require_login()
-    return render_template("new_workout.html", classes=workouts.get_all_classes())
+    return render_template("new_workout.html", classes=workouts.get_all_classes(),
+                           filled={}, class_ids=[])
+
+def parse_number(text, number_type):
+    try:
+        return number_type(text)
+    except ValueError:
+        return None
+
+def parse_date(text):
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        return None
 
 def read_workout_form():
     title = request.form["title"].strip()
-    if not title or len(title) > 100:
-        abort(403)
     description = request.form["description"]
+    duration = parse_number(request.form["duration"], int)
+    distance = None
+    if request.form["distance"]:
+        distance = parse_number(request.form["distance"], float)
+    sent_at = parse_date(request.form["sent_at"])
+
+    errors = []
+    if not title or len(title) > 100:
+        errors.append("VIRHE: otsikossa tulee olla 1–100 merkkiä")
     if len(description) > 1000:
-        abort(403)
+        errors.append("VIRHE: kuvauksessa saa olla enintään 1000 merkkiä")
+    if duration is None or not 1 <= duration <= 10000:
+        errors.append("VIRHE: keston tulee olla kokonaisluku väliltä 1–10000 minuuttia")
+    if request.form["distance"] and (distance is None or not 0 <= distance <= 10000):
+        errors.append("VIRHE: matkan tulee olla luku väliltä 0–10000 km")
+    if sent_at is None:
+        errors.append("VIRHE: päivämäärä puuttuu tai on virheellinen")
 
-    try:
-        duration = int(request.form["duration"])
-        distance = request.form["distance"]
-        distance = float(distance) if distance else None
-        sent_at = date.fromisoformat(request.form["sent_at"]).isoformat()
-    except ValueError:
-        abort(403)
-    if not 1 <= duration <= 10000:
-        abort(403)
-    if distance is not None and not 0 <= distance <= 10000:
-        abort(403)
-
-    return title, description, duration, distance, sent_at
+    if errors:
+        for error in errors:
+            flash(error)
+        return None
+    return title, description, duration, distance, sent_at.isoformat()
 
 def read_classes():
     valid_ids = set()
@@ -152,8 +170,11 @@ def get_own_workout(workout_id):
 def create_workout():
     require_login()
     check_csrf()
-    workout_data = read_workout_form()
     class_ids = read_classes()
+    workout_data = read_workout_form()
+    if not workout_data:
+        return render_template("new_workout.html", classes=workouts.get_all_classes(),
+                               filled=request.form, class_ids=class_ids)
     workout_id = workouts.add_workout(session["user_id"], *workout_data)
     workouts.update_classes(workout_id, class_ids)
     return redirect("/")
@@ -210,13 +231,16 @@ def edit_workout(workout_id):
     workout = get_own_workout(workout_id)
 
     if request.method == "GET":
-        return render_template("edit_workout.html", workout=workout,
+        return render_template("edit_workout.html", workout=workout, filled=workout,
                                classes=workouts.get_all_classes(),
                                class_ids=workouts.get_class_ids(workout_id))
 
     check_csrf()
-    workout_data = read_workout_form()
     class_ids = read_classes()
+    workout_data = read_workout_form()
+    if not workout_data:
+        return render_template("edit_workout.html", workout=workout, filled=request.form,
+                               classes=workouts.get_all_classes(), class_ids=class_ids)
     workouts.update_workout(workout_id, *workout_data)
     workouts.update_classes(workout_id, class_ids)
     return redirect("/workout/" + str(workout_id))
