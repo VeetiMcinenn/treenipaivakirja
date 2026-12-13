@@ -1,3 +1,4 @@
+import math
 import re
 import secrets
 import sqlite3
@@ -127,8 +128,17 @@ def not_found(error):
 # Front page and search
 
 @app.route("/")
-def index():
-    return render_template("index.html", workouts=workouts.get_workouts())
+@app.route("/<int:page>")
+def index(page=1):
+    page_size = 10
+    page_count = max(math.ceil(workouts.workout_count() / page_size), 1)
+    if page < 1:
+        return redirect("/1")
+    if page > page_count:
+        return redirect("/" + str(page_count))
+
+    return render_template("index.html", page=page, page_count=page_count,
+                           workouts=workouts.get_workouts(page, page_size))
 
 @app.route("/search")
 def search():

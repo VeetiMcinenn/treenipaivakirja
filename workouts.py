@@ -6,12 +6,19 @@ def add_workout(user_id, title, description, duration, distance, sent_at):
     db.execute(sql, [user_id, title, description, duration, distance, sent_at])
     return db.last_insert_id()
 
-def get_workouts():
+def workout_count():
+    sql = "SELECT COUNT(*) FROM workouts"
+    return db.query(sql)[0][0]
+
+def get_workouts(page, page_size):
     sql = """SELECT w.id, w.title, w.duration, w.distance, w.sent_at,
                     u.id user_id, u.username
              FROM workouts w JOIN users u ON w.user_id = u.id
-             ORDER BY w.sent_at DESC, w.id DESC"""
-    return db.query(sql)
+             ORDER BY w.sent_at DESC, w.id DESC
+             LIMIT ? OFFSET ?"""
+    limit = page_size
+    offset = page_size * (page - 1)
+    return db.query(sql, [limit, offset])
 
 def get_workout(workout_id):
     sql = """SELECT w.id, w.title, w.description, w.duration, w.distance, w.sent_at,
