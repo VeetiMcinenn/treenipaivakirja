@@ -64,6 +64,6 @@
   <input type="submit" value="Lähetä kommentti" />
 </form>
 {% else %}
-<p><a href="/login">Kirjaudu sisään</a>, jos haluat kommentoida.</p>
+<p><a href="/login?next_page=/workout/{{ workout.id }}">Kirjaudu sisään</a>, jos haluat kommentoida.</p>
 {% endif %}
 {% endblock %}

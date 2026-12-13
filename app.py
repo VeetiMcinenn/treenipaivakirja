@@ -86,6 +86,13 @@ def read_classes():
             abort(403)
     return [int(class_id) for class_id in class_ids]
 
+def safe_next_page(next_page):
+    if not next_page or not next_page.startswith("/") or "\\" in next_page:
+        return "/"
+    if next_page.startswith(("//", "/login", "/register")):
+        return "/"
+    return next_page
+
 def get_own_workout(workout_id):
     workout = workouts.get_workout(workout_id)
     if not workout:
@@ -171,19 +178,22 @@ def create():
 def login():
     if request.method == "GET":
         filled = {"username": request.args.get("username", "")}
-        return render_template("login.html", filled=filled)
+        next_page = safe_next_page(request.args.get("next_page"))
+        return render_template("login.html", filled=filled, next_page=next_page)
 
     username = request.form["username"]
     password = request.form["password"]
+    next_page = safe_next_page(request.form.get("next_page"))
 
     user_id = users.check_login(username, password)
     if user_id:
         session["user_id"] = user_id
         session["username"] = username
         session["csrf_token"] = secrets.token_hex(16)
-        return redirect("/")
+        return redirect(next_page)
     flash("VIRHE: väärä tunnus tai salasana")
-    return render_template("login.html", filled={"username": username})
+    return render_template("login.html", filled={"username": username},
+                           next_page=next_page)
 
 @app.route("/logout")
 def logout():
