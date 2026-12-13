@@ -9,12 +9,12 @@
 {% else %}
 <form action="/login" method="post">
   <p>
-    Tunnus: <br />
-    <input type="text" name="username" value="{{ filled.username }}" />
+    <label for="username">Tunnus</label>:<br />
+    <input type="text" name="username" id="username" value="{{ filled.username }}" maxlength="16" required />
   </p>
   <p>
-    Salasana: <br />
-    <input type="password" name="password" />
+    <label for="password">Salasana</label>:<br />
+    <input type="password" name="password" id="password" maxlength="100" required />
   </p>
   <input type="submit" value="Kirjaudu" />
 </form>
