@@ -11,6 +11,16 @@ import users
 app = Flask(__name__)
 app.secret_key = config.secret_key
 
+@app.errorhandler(403)
+def forbidden(error):
+    return render_template("error.html", title="Ei oikeutta",
+                           message="Sinulla ei ole oikeutta tähän toimintoon."), 403
+
+@app.errorhandler(404)
+def not_found(error):
+    return render_template("error.html", title="Sivua ei löytynyt",
+                           message="Etsimääsi sivua tai harjoitusta ei ole olemassa."), 404
+
 def require_login():
     if "user_id" not in session:
         abort(403)
