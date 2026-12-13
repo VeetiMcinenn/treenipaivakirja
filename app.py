@@ -7,6 +7,7 @@ from flask import abort, flash, redirect, render_template, request, session
 import classes
 import comments
 import config
+import likes
 import workouts
 import users
 
@@ -201,10 +202,10 @@ def show_workout(workout_id):
         abort(404)
     workout_classes = classes.get_classes(workout_id)
     workout_comments = comments.get_comments(workout_id)
-    likes = workouts.get_likes(workout_id)
-    liked = workouts.has_liked(workout_id, session.get("user_id"))
+    workout_likes = likes.get_likes(workout_id)
+    liked = likes.has_liked(workout_id, session.get("user_id"))
     return render_template("show_workout.html", workout=workout, classes=workout_classes,
-                           comments=workout_comments, likes=likes, liked=liked)
+                           comments=workout_comments, likes=workout_likes, liked=liked)
 
 @app.route("/create_comment", methods=["POST"])
 def create_comment():
@@ -234,9 +235,9 @@ def like_workout():
         abort(403)
 
     if "like" in request.form:
-        workouts.add_like(workout["id"], session["user_id"])
+        likes.add_like(workout["id"], session["user_id"])
     elif "unlike" in request.form:
-        workouts.remove_like(workout["id"], session["user_id"])
+        likes.remove_like(workout["id"], session["user_id"])
     else:
         abort(403)
     return redirect("/workout/" + str(workout["id"]))
