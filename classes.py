@@ -1,5 +1,7 @@
 import db
 
+SINGLE_CHOICE_TITLES = ["Intensiteetti"]
+
 def get_all_classes():
     sql = "SELECT id, title, value FROM classes ORDER BY id"
     result = db.query(sql)

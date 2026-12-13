@@ -12,3 +12,4 @@ INSERT INTO classes (title, value) VALUES ('Laji', 'muu');
 INSERT INTO classes (title, value) VALUES ('Intensiteetti', 'kevyt');
 INSERT INTO classes (title, value) VALUES ('Intensiteetti', 'kohtalainen');
 INSERT INTO classes (title, value) VALUES ('Intensiteetti', 'raskas');
+INSERT INTO classes (title, value) VALUES ('Intensiteetti', 'vaihteleva');

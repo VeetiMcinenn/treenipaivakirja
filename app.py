@@ -69,14 +69,20 @@ def read_workout_form():
     return title, description, duration, distance, sent_at.isoformat()
 
 def read_classes():
-    valid_ids = set()
-    for options in classes.get_all_classes().values():
+    class_titles = {}
+    for title, options in classes.get_all_classes().items():
         for option in options:
-            valid_ids.add(str(option["id"]))
+            class_titles[str(option["id"])] = title
 
     class_ids = set(request.form.getlist("classes"))
-    if not class_ids <= valid_ids:
+    for title in classes.SINGLE_CHOICE_TITLES:
+        class_ids.update(request.form.getlist("class_" + title))
+    class_ids.discard("")
+    if not class_ids <= class_titles.keys():
         abort(403)
+    for title in classes.SINGLE_CHOICE_TITLES:
+        if [class_titles[class_id] for class_id in class_ids].count(title) > 1:
+            abort(403)
     return [int(class_id) for class_id in class_ids]
 
 def get_own_workout(workout_id):
@@ -194,6 +200,7 @@ def show_user(user_id):
 def new_workout():
     require_login()
     return render_template("new_workout.html", classes=classes.get_all_classes(),
+                           single_choice=classes.SINGLE_CHOICE_TITLES,
                            filled={}, class_ids=[], today=date.today().isoformat())
 
 @app.route("/create_workout", methods=["POST"])
@@ -204,6 +211,7 @@ def create_workout():
     workout_data = read_workout_form()
     if not workout_data:
         return render_template("new_workout.html", classes=classes.get_all_classes(),
+                           single_choice=classes.SINGLE_CHOICE_TITLES,
                                filled=request.form, class_ids=class_ids,
                                today=date.today().isoformat())
     workout_id = workouts.add_workout(session["user_id"], *workout_data)
@@ -230,6 +238,7 @@ def edit_workout(workout_id):
     if request.method == "GET":
         return render_template("edit_workout.html", workout=workout, filled=workout,
                                classes=classes.get_all_classes(),
+                           single_choice=classes.SINGLE_CHOICE_TITLES,
                                class_ids=classes.get_class_ids(workout_id),
                                today=date.today().isoformat())
 
@@ -238,7 +247,8 @@ def edit_workout(workout_id):
     workout_data = read_workout_form()
     if not workout_data:
         return render_template("edit_workout.html", workout=workout, filled=request.form,
-                               classes=classes.get_all_classes(), class_ids=class_ids,
+                               classes=classes.get_all_classes(),
+                           single_choice=classes.SINGLE_CHOICE_TITLES, class_ids=class_ids,
                                today=date.today().isoformat())
     workouts.update_workout(workout_id, *workout_data)
     classes.update_classes(workout_id, class_ids)

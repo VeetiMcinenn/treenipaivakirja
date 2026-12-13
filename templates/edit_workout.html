@@ -28,11 +28,18 @@
   {% for title in classes %}
   <fieldset>
     <legend>{{ title }}</legend>
+    {% if title in single_choice %}
+    <input type="radio" name="class_{{ title }}" id="class_none{{ loop.index }}" value=""
+           {{ "checked" if not classes[title] | selectattr("id", "in", class_ids) | list }} />
+    <label for="class_none{{ loop.index }}">ei valittu</label>
+    {% endif %}
     {% for option in classes[title] %}
-    {% if option.id in class_ids %}
-    <input type="checkbox" name="classes" id="class{{ option.id }}" value="{{ option.id }}" checked />
+    {% if title in single_choice %}
+    <input type="radio" name="class_{{ title }}" id="class{{ option.id }}" value="{{ option.id }}"
+           {{ "checked" if option.id in class_ids }} />
     {% else %}
-    <input type="checkbox" name="classes" id="class{{ option.id }}" value="{{ option.id }}" />
+    <input type="checkbox" name="classes" id="class{{ option.id }}" value="{{ option.id }}"
+           {{ "checked" if option.id in class_ids }} />
     {% endif %}
     <label for="class{{ option.id }}">{{ option.value }}</label>
     {% endfor %}
