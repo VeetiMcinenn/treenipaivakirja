@@ -4,7 +4,7 @@
 
 {% block content %}
 <h2>Harjoitukset</h2>
-<ul>
+<ul class="workout-list">
   {% for workout in workouts %}
   <li>
     <a href="/workout/{{ workout.id }}">{{ workout.title }}</a>

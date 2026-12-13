@@ -41,9 +41,9 @@
 
 <h3>Kommentit</h3>
 {% if comments %}
-<ul>
+<ul class="comments">
   {% for comment in comments %}
-  <li>
+  <li class="comment">
     <a href="/user/{{ comment.user_id }}">{{ comment.username }}</a> ({{ comment.sent_at }}):<br />
     {{ comment.content }}
   </li>

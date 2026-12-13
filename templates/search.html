@@ -15,7 +15,7 @@
 {% if query %}
 <h3>Tulokset</h3>
 {% if results %}
-<ul>
+<ul class="workout-list">
   {% for workout in results %}
   <li>
     <a href="/workout/{{ workout.id }}">{{ workout.title }}</a>
