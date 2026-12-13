@@ -81,6 +81,82 @@ Sovellus on tämän jälkeen käytettävissä osoitteessa `http://127.0.0.1:5000
 8. Kokeile lähettää lomakkeita virheellisillä tiedoilla, esimerkiksi liian lyhyellä salasanalla tai harjoituksella, jonka kesto on 0 minuuttia. Sovellus näyttää virheilmoituksen eikä tallenna tietoja.
 9. Kokeile avata olematon harjoitus (esim. `/workout/99999`) tai toisen käyttäjän harjoituksen muokkaussivu. Sovellus näyttää virhesivun.
 
+## Sovelluksen testaus suurella tietomäärällä
+
+Sovelluksen toimintaa testattiin suurella tietomäärällä tiedoston
+[seed.py](seed.py) avulla. Skripti tyhjentää tietokannan ja luo siihen
+testiaineiston, jossa on
+
+- 1 000 käyttäjää (tunnukset `user1`–`user1000`, salasana `salasana`)
+- 1 000 000 harjoitusta, joista jokaisella on satunnainen laji ja intensiteetti
+- 1 000 000 kommenttia
+- noin 1 000 000 tykkäystä
+
+Testidatan voi luoda seuraavasti (luo ensin tyhjä tietokanta yllä olevien
+ohjeiden mukaisesti):
+
+```
+$ python3 seed.py
+```
+
+Tietokannan koko oli testidatan kanssa noin 200 Mt. Mittaukset tehtiin
+Windows-kannettavalla (Python 3.13, Flask 3.1). Sivupyyntöjen kesto mitattiin
+kurssimateriaalin tapaan `before_request`- ja `after_request`-funktioilla, jotka
+on poistettu koodista mittausten jälkeen.
+
+### Mittaukset ilman indeksejä
+
+| Sivu | Kesto |
+| --- | --- |
+| Etusivu, sivu 1 (`/1`) | 0,41 s |
+| Etusivu, sivu 2 (`/2`) | 0,39 s |
+| Etusivu, sivu 50 000 (`/50000`) | 10,55 s |
+| Harjoituksen sivu (`/workout/123456`) | 0,11 s |
+| Käyttäjäsivu (`/user/42`) | 0,73 s |
+| Haku (`/search?query=workout12345`) | 0,19 s |
+
+Etusivun kysely joutui järjestämään kaikki miljoona harjoitusta päivämäärän
+mukaan jokaisella sivunlatauksella, ja käyttäjäsivun kyselyt kävivät läpi koko
+`workouts`-taulun. Harjoituksen sivulla kommenttien haku kävi läpi koko
+`comments`-taulun.
+
+### Indeksien lisääminen
+
+Tietokantaan (`schema.sql`) lisättiin seuraavat indeksit:
+
+```sql
+CREATE INDEX idx_workouts_sent_at ON workouts (sent_at);
+CREATE INDEX idx_workouts_user ON workouts (user_id, sent_at);
+CREATE INDEX idx_comments_workout ON comments (workout_id);
+```
+
+Tykkäyksille ja harjoitusten luokitteluille ei tarvittu erillistä indeksiä,
+koska niiden `UNIQUE(workout_id, ...)`-ehto luo valmiiksi indeksin, joka alkaa
+sarakkeella `workout_id`.
+
+### Mittaukset indeksien kanssa
+
+| Sivu | Ilman indeksejä | Indeksien kanssa |
+| --- | --- | --- |
+| Etusivu, sivu 1 (`/1`) | 0,41 s | 0,03 s |
+| Etusivu, sivu 2 (`/2`) | 0,39 s | 0,02 s |
+| Etusivu, sivu 50 000 (`/50000`) | 10,55 s | 2,46 s |
+| Harjoituksen sivu (`/workout/123456`) | 0,11 s | 0,01 s |
+| Käyttäjäsivu (`/user/42`) | 0,73 s | 0,05 s |
+| Haku (`/search?query=workout12345`) | 0,19 s | 0,19 s |
+
+Indeksit nopeuttivat etusivua, harjoituksen sivua ja käyttäjäsivua noin
+10–15-kertaisesti. Etusivun hyvin kaukaiset sivut ovat edelleen hitaampia,
+koska `OFFSET` joutuu käymään läpi kaikki edeltävät rivit, mutta käytännössä
+käyttäjät selaavat lähinnä ensimmäisiä sivuja.
+
+Indeksin lisäämisen jälkeen haku hidastui aluksi 0,19 sekunnista 5,04
+sekuntiin. Syynä oli, että SQLite alkoi käydä harjoitukset läpi
+päivämääräindeksin järjestyksessä välttääkseen järjestämisen, mikä on
+hakuehdon `LIKE '%...%'` kanssa hitaampaa kuin taulun läpikäynti
+järjestyksessä. Hakukyselyyn lisättiin siksi määre `NOT INDEXED`, jolloin haku
+on yhtä nopea kuin ilman indeksejä.
+
 ## Pylint
 
 Pylintin raportti sovelluksen lopullisesta versiosta ja perustelut
