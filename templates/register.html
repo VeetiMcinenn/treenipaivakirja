@@ -1,29 +1,22 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Rekisteröinti</title>
-</head>
+{% block title %}Rekisteröinti{% endblock %}
 
-<body>
-  {% for message in get_flashed_messages() %}
-  <p><b>{{ message }}</b></p>
-  {% endfor %}
-  <form action="/create" method="post">
-    <p>
-      Tunnus (3–16 merkkiä: kirjaimia, numeroita, _ tai -): <br/>
-      <input type="text" name="username" value="{{ filled.username }}" minlength="3" maxlength="16" required />
-    </p>
-    <p>
-      Salasana (8–100 merkkiä): <br />
-      <input type="password" name="password1" minlength="8" maxlength="100" required />
-    </p>
-    <p>
-      Salasana uudestaan: <br />
-      <input type="password" name="password2" maxlength="100" required />
-    </p>
-    <input type="submit" value="Luo tunnus" />
-  </form>
-</body>
-
-</html>
+{% block content %}
+<h2>Luo tunnus</h2>
+<form action="/create" method="post">
+  <p>
+    Tunnus (3–16 merkkiä: kirjaimia, numeroita, _ tai -): <br/>
+    <input type="text" name="username" value="{{ filled.username }}" minlength="3" maxlength="16" required />
+  </p>
+  <p>
+    Salasana (8–100 merkkiä): <br />
+    <input type="password" name="password1" minlength="8" maxlength="100" required />
+  </p>
+  <p>
+    Salasana uudestaan: <br />
+    <input type="password" name="password2" maxlength="100" required />
+  </p>
+  <input type="submit" value="Luo tunnus" />
+</form>
+{% endblock %}

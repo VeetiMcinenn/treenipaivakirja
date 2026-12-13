@@ -1,42 +1,16 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Treenipäiväkirja</title>
-</head>
+{% block title %}Etusivu{% endblock %}
 
-<body>
-  <h1>Treenipäiväkirja</h1>
-
-  {% if session.user_id %}
-  <p>
-    Olet kirjautunut nimellä <a href="/user/{{ session.user_id }}">{{ session.username }}</a>
-  </p>
-  <p>
-    <a href="/new_workout">Lisää harjoitus</a>
-    <a href="/logout">Kirjaudu ulos</a>
-  </p>
-  {% else %}
-  <p>
-    <a href="/login">Kirjaudu sisään</a>
-    <a href="/register">Luo tunnus</a>
-  </p>
-  {% endif %}
-
-  <p>
-    <a href="/search">Hae harjoituksia</a>
-  </p>
-
-  <h2>Harjoitukset</h2>
-  <ul>
-    {% for workout in workouts %}
-    <li>
-      <a href="/workout/{{ workout.id }}">{{ workout.title }}</a>
-      – <a href="/user/{{ workout.user_id }}">{{ workout.username }}</a>, {{ workout.sent_at }}, {{ workout.duration }} min
-      {% if workout.distance %}, {{ workout.distance }} km{% endif %}
-    </li>
-    {% endfor %}
-  </ul>
-</body>
-
-</html>
+{% block content %}
+<h2>Harjoitukset</h2>
+<ul>
+  {% for workout in workouts %}
+  <li>
+    <a href="/workout/{{ workout.id }}">{{ workout.title }}</a>
+    – <a href="/user/{{ workout.user_id }}">{{ workout.username }}</a>, {{ workout.sent_at }}, {{ workout.duration }} min
+    {% if workout.distance %}, {{ workout.distance }} km{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

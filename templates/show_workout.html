@@ -1,78 +1,69 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>{{ workout.title }}</title>
-</head>
+{% block title %}{{ workout.title }}{% endblock %}
 
-<body>
-  <h1>{{ workout.title }}</h1>
-  {% for message in get_flashed_messages() %}
-  <p><b>{{ message }}</b></p>
-  {% endfor %}
-  <p>Käyttäjä: <a href="/user/{{ workout.user_id }}">{{ workout.username }}</a></p>
-  <p>Päivämäärä: {{ workout.sent_at }}</p>
-  <p>Kesto: {{ workout.duration }} min</p>
-  {% if workout.distance %}
-  <p>Matka: {{ workout.distance }} km</p>
+{% block content %}
+<h2>{{ workout.title }}</h2>
+<p>Käyttäjä: <a href="/user/{{ workout.user_id }}">{{ workout.username }}</a></p>
+<p>Päivämäärä: {{ workout.sent_at }}</p>
+<p>Kesto: {{ workout.duration }} min</p>
+{% if workout.distance %}
+<p>Matka: {{ workout.distance }} km</p>
+{% endif %}
+{% for class in classes %}
+<p>{{ class.title }}: {{ class.class_values }}</p>
+{% endfor %}
+<p>{{ workout.description }}</p>
+{% if session.user_id == workout.user_id %}
+<p>
+  <a href="/edit_workout/{{ workout.id }}">Muokkaa</a>
+  <a href="/remove_workout/{{ workout.id }}">Poista</a>
+</p>
+{% endif %}
+
+<p>
+  Tykkäyksiä: {{ likes | count }}
+  {% if likes %}
+  ({% for like in likes %}<a href="/user/{{ like.user_id }}">{{ like.username }}</a>{{ ", " if not loop.last }}{% endfor %})
   {% endif %}
-  {% for class in classes %}
-  <p>{{ class.title }}: {{ class.class_values }}</p>
-  {% endfor %}
-  <p>{{ workout.description }}</p>
-  {% if session.user_id == workout.user_id %}
-  <p>
-    <a href="/edit_workout/{{ workout.id }}">Muokkaa</a>
-    <a href="/remove_workout/{{ workout.id }}">Poista</a>
-  </p>
-  {% endif %}
-
-  <p>
-    Tykkäyksiä: {{ likes | count }}
-    {% if likes %}
-    ({% for like in likes %}<a href="/user/{{ like.user_id }}">{{ like.username }}</a>{{ ", " if not loop.last }}{% endfor %})
-    {% endif %}
-  </p>
-  {% if session.user_id and session.user_id != workout.user_id %}
-  <form action="/like_workout" method="post">
-    <input type="hidden" name="workout_id" value="{{ workout.id }}" />
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-    {% if liked %}
-    <input type="submit" name="unlike" value="Peru tykkäys" />
-    {% else %}
-    <input type="submit" name="like" value="Tykkää" />
-    {% endif %}
-  </form>
-  {% endif %}
-
-  <h2>Kommentit</h2>
-  {% if comments %}
-  <ul>
-    {% for comment in comments %}
-    <li>
-      <a href="/user/{{ comment.user_id }}">{{ comment.username }}</a> ({{ comment.sent_at }}):<br />
-      {{ comment.content }}
-    </li>
-    {% endfor %}
-  </ul>
+</p>
+{% if session.user_id and session.user_id != workout.user_id %}
+<form action="/like_workout" method="post">
+  <input type="hidden" name="workout_id" value="{{ workout.id }}" />
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+  {% if liked %}
+  <input type="submit" name="unlike" value="Peru tykkäys" />
   {% else %}
-  <p>Ei vielä kommentteja.</p>
+  <input type="submit" name="like" value="Tykkää" />
   {% endif %}
+</form>
+{% endif %}
 
-  {% if session.user_id %}
-  <form action="/create_comment" method="post">
-    <p>
-      <label for="content">Uusi kommentti</label>:<br />
-      <textarea name="content" id="content" rows="4" cols="40" maxlength="1000" required></textarea>
-    </p>
-    <input type="hidden" name="workout_id" value="{{ workout.id }}" />
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-    <input type="submit" value="Lähetä kommentti" />
-  </form>
-  {% else %}
-  <p><a href="/login">Kirjaudu sisään</a>, jos haluat kommentoida.</p>
-  {% endif %}
-  <p><a href="/">Takaisin</a></p>
-</body>
+<h3>Kommentit</h3>
+{% if comments %}
+<ul>
+  {% for comment in comments %}
+  <li>
+    <a href="/user/{{ comment.user_id }}">{{ comment.username }}</a> ({{ comment.sent_at }}):<br />
+    {{ comment.content }}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Ei vielä kommentteja.</p>
+{% endif %}
 
-</html>
+{% if session.user_id %}
+<form action="/create_comment" method="post">
+  <p>
+    <label for="content">Uusi kommentti</label>:<br />
+    <textarea name="content" id="content" rows="4" cols="40" maxlength="1000" required></textarea>
+  </p>
+  <input type="hidden" name="workout_id" value="{{ workout.id }}" />
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+  <input type="submit" value="Lähetä kommentti" />
+</form>
+{% else %}
+<p><a href="/login">Kirjaudu sisään</a>, jos haluat kommentoida.</p>
+{% endif %}
+{% endblock %}

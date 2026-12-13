@@ -1,48 +1,41 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Käyttäjä {{ user.username }}</title>
-</head>
+{% block title %}Käyttäjä {{ user.username }}{% endblock %}
 
-<body>
-  <h1>Käyttäjä {{ user.username }}</h1>
+{% block content %}
+<h2>Käyttäjä {{ user.username }}</h2>
 
-  <h2>Tilastot</h2>
-  <ul>
-    <li>Harjoituksia yhteensä: {{ stats.workout_count }}</li>
-    {% if stats.workout_count %}
-    <li>Harjoitusaika yhteensä: {{ stats.total_duration // 60 }} h {{ stats.total_duration % 60 }} min</li>
-    <li>Matka yhteensä: {{ stats.total_distance or 0 }} km</li>
-    <li>Ensimmäinen harjoitus: {{ stats.first_workout }}</li>
-    <li>Viimeisin harjoitus: {{ stats.last_workout }}</li>
-    <li>Saadut tykkäykset: {{ stats.like_count }}</li>
-    {% endif %}
-    {% if favorite_sports %}
-    <li>
-      Lempilajit:
-      {% for sport in favorite_sports %}
-      {{ sport.value }} ({{ sport.workout_count }}){{ "," if not loop.last }}
-      {% endfor %}
-    </li>
-    {% endif %}
-  </ul>
-
-  <h2>Harjoitukset</h2>
-  {% if workouts %}
-  <ul>
-    {% for workout in workouts %}
-    <li>
-      <a href="/workout/{{ workout.id }}">{{ workout.title }}</a>
-      – {{ workout.sent_at }}, {{ workout.duration }} min{% if workout.distance %}, {{ workout.distance }} km{% endif %}
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p>Käyttäjä ei ole vielä lisännyt harjoituksia.</p>
+<h3>Tilastot</h3>
+<ul>
+  <li>Harjoituksia yhteensä: {{ stats.workout_count }}</li>
+  {% if stats.workout_count %}
+  <li>Harjoitusaika yhteensä: {{ stats.total_duration // 60 }} h {{ stats.total_duration % 60 }} min</li>
+  <li>Matka yhteensä: {{ stats.total_distance or 0 }} km</li>
+  <li>Ensimmäinen harjoitus: {{ stats.first_workout }}</li>
+  <li>Viimeisin harjoitus: {{ stats.last_workout }}</li>
+  <li>Saadut tykkäykset: {{ stats.like_count }}</li>
   {% endif %}
+  {% if favorite_sports %}
+  <li>
+    Lempilajit:
+    {% for sport in favorite_sports %}
+    {{ sport.value }} ({{ sport.workout_count }}){{ "," if not loop.last }}
+    {% endfor %}
+  </li>
+  {% endif %}
+</ul>
 
-  <p><a href="/">Takaisin</a></p>
-</body>
-
-</html>
+<h3>Harjoitukset</h3>
+{% if workouts %}
+<ul>
+  {% for workout in workouts %}
+  <li>
+    <a href="/workout/{{ workout.id }}">{{ workout.title }}</a>
+    – {{ workout.sent_at }}, {{ workout.duration }} min{% if workout.distance %}, {{ workout.distance }} km{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Käyttäjä ei ole vielä lisännyt harjoituksia.</p>
+{% endif %}
+{% endblock %}

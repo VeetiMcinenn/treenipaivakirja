@@ -1,38 +1,31 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Hae harjoituksia</title>
-</head>
+{% block title %}Hae harjoituksia{% endblock %}
 
-<body>
-  <h1>Hae harjoituksia</h1>
-  <form action="/search" method="get">
-    <p>
-      <label for="query">Hakusana</label>:<br />
-      <input type="text" name="query" id="query" value="{{ query }}" maxlength="100" />
-    </p>
-    <input type="submit" value="Hae" />
-  </form>
+{% block content %}
+<h2>Hae harjoituksia</h2>
+<form action="/search" method="get">
+  <p>
+    <label for="query">Hakusana</label>:<br />
+    <input type="text" name="query" id="query" value="{{ query }}" maxlength="100" />
+  </p>
+  <input type="submit" value="Hae" />
+</form>
 
-  {% if query %}
-  <h2>Tulokset</h2>
-  {% if results %}
-  <ul>
-    {% for workout in results %}
-    <li>
-      <a href="/workout/{{ workout.id }}">{{ workout.title }}</a>
-      – <a href="/user/{{ workout.user_id }}">{{ workout.username }}</a>, {{ workout.sent_at }}, {{ workout.duration }} min
-      {% if workout.distance %}, {{ workout.distance }} km{% endif %}
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p>Ei hakutuloksia.</p>
-  {% endif %}
-  {% endif %}
-
-  <p><a href="/">Takaisin</a></p>
-</body>
-
-</html>
+{% if query %}
+<h3>Tulokset</h3>
+{% if results %}
+<ul>
+  {% for workout in results %}
+  <li>
+    <a href="/workout/{{ workout.id }}">{{ workout.title }}</a>
+    – <a href="/user/{{ workout.user_id }}">{{ workout.username }}</a>, {{ workout.sent_at }}, {{ workout.duration }} min
+    {% if workout.distance %}, {{ workout.distance }} km{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Ei hakutuloksia.</p>
+{% endif %}
+{% endif %}
+{% endblock %}
