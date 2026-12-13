@@ -236,7 +236,8 @@ def create_workout():
                                today=date.today().isoformat())
     workout_id = workouts.add_workout(session["user_id"], *workout_data)
     classes.update_classes(workout_id, class_ids)
-    return redirect("/")
+    flash("Harjoitus lisätty")
+    return redirect("/workout/" + str(workout_id))
 
 @app.route("/workout/<int:workout_id>")
 def show_workout(workout_id):
@@ -272,6 +273,7 @@ def edit_workout(workout_id):
                                today=date.today().isoformat())
     workouts.update_workout(workout_id, *workout_data)
     classes.update_classes(workout_id, class_ids)
+    flash("Muutokset tallennettu")
     return redirect("/workout/" + str(workout_id))
 
 @app.route("/remove_workout/<int:workout_id>", methods=["GET", "POST"])
@@ -285,7 +287,8 @@ def remove_workout(workout_id):
     check_csrf()
     if "remove" in request.form:
         workouts.remove_workout(workout_id)
-        return redirect("/")
+        flash("Harjoitus poistettu")
+        return redirect("/user/" + str(session["user_id"]))
     return redirect("/workout/" + str(workout_id))
 
 
