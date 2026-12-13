@@ -4,6 +4,7 @@ import sqlite3
 from datetime import date
 from flask import Flask
 from flask import abort, flash, redirect, render_template, request, session
+import classes
 import config
 import workouts
 import users
@@ -115,7 +116,7 @@ def search():
 @app.route("/new_workout")
 def new_workout():
     require_login()
-    return render_template("new_workout.html", classes=workouts.get_all_classes(),
+    return render_template("new_workout.html", classes=classes.get_all_classes(),
                            filled={}, class_ids=[], today=date.today().isoformat())
 
 def parse_number(text, number_type):
@@ -161,7 +162,7 @@ def read_workout_form():
 
 def read_classes():
     valid_ids = set()
-    for options in workouts.get_all_classes().values():
+    for options in classes.get_all_classes().values():
         for option in options:
             valid_ids.add(str(option["id"]))
 
@@ -185,11 +186,11 @@ def create_workout():
     class_ids = read_classes()
     workout_data = read_workout_form()
     if not workout_data:
-        return render_template("new_workout.html", classes=workouts.get_all_classes(),
+        return render_template("new_workout.html", classes=classes.get_all_classes(),
                                filled=request.form, class_ids=class_ids,
                                today=date.today().isoformat())
     workout_id = workouts.add_workout(session["user_id"], *workout_data)
-    workouts.update_classes(workout_id, class_ids)
+    classes.update_classes(workout_id, class_ids)
     return redirect("/")
 
 @app.route("/workout/<int:workout_id>")
@@ -197,11 +198,11 @@ def show_workout(workout_id):
     workout = workouts.get_workout(workout_id)
     if not workout:
         abort(404)
-    classes = workouts.get_classes(workout_id)
+    workout_classes = classes.get_classes(workout_id)
     comments = workouts.get_comments(workout_id)
     likes = workouts.get_likes(workout_id)
     liked = workouts.has_liked(workout_id, session.get("user_id"))
-    return render_template("show_workout.html", workout=workout, classes=classes,
+    return render_template("show_workout.html", workout=workout, classes=workout_classes,
                            comments=comments, likes=likes, liked=liked)
 
 @app.route("/create_comment", methods=["POST"])
@@ -246,8 +247,8 @@ def edit_workout(workout_id):
 
     if request.method == "GET":
         return render_template("edit_workout.html", workout=workout, filled=workout,
-                               classes=workouts.get_all_classes(),
-                               class_ids=workouts.get_class_ids(workout_id),
+                               classes=classes.get_all_classes(),
+                               class_ids=classes.get_class_ids(workout_id),
                                today=date.today().isoformat())
 
     check_csrf()
@@ -255,10 +256,10 @@ def edit_workout(workout_id):
     workout_data = read_workout_form()
     if not workout_data:
         return render_template("edit_workout.html", workout=workout, filled=request.form,
-                               classes=workouts.get_all_classes(), class_ids=class_ids,
+                               classes=classes.get_all_classes(), class_ids=class_ids,
                                today=date.today().isoformat())
     workouts.update_workout(workout_id, *workout_data)
-    workouts.update_classes(workout_id, class_ids)
+    classes.update_classes(workout_id, class_ids)
     return redirect("/workout/" + str(workout_id))
 
 @app.route("/remove_workout/<int:workout_id>", methods=["GET", "POST"])
