@@ -4,6 +4,7 @@ import sqlite3
 from datetime import date
 from flask import Flask
 from flask import abort, flash, redirect, render_template, request, session
+import markupsafe
 import classes
 import comments
 import config
@@ -92,6 +93,15 @@ def get_own_workout(workout_id):
     if workout["user_id"] != session["user_id"]:
         abort(403)
     return workout
+
+
+# Template filters
+
+@app.template_filter()
+def show_lines(content):
+    content = str(markupsafe.escape(content))
+    content = content.replace("\n", "<br />")
+    return markupsafe.Markup(content)
 
 
 # Error handlers

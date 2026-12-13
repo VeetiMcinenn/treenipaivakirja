@@ -13,7 +13,7 @@
 {% for class in classes %}
 <p>{{ class.title }}: {{ class.class_values }}</p>
 {% endfor %}
-<p>{{ workout.description }}</p>
+<p>{{ workout.description | show_lines }}</p>
 {% if session.user_id == workout.user_id %}
 <p>
   <a href="/edit_workout/{{ workout.id }}">Muokkaa</a>
@@ -45,7 +45,7 @@
   {% for comment in comments %}
   <li class="comment">
     <a href="/user/{{ comment.user_id }}">{{ comment.username }}</a> ({{ comment.sent_at }}):<br />
-    {{ comment.content }}
+    {{ comment.content | show_lines }}
   </li>
   {% endfor %}
 </ul>
