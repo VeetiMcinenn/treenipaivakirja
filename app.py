@@ -115,12 +115,12 @@ def show_lines(content):
 # Error handlers
 
 @app.errorhandler(403)
-def forbidden(error):
+def forbidden(_error):
     return render_template("error.html", title="Ei oikeutta",
                            message="Sinulla ei ole oikeutta tähän toimintoon."), 403
 
 @app.errorhandler(404)
-def not_found(error):
+def not_found(_error):
     return render_template("error.html", title="Sivua ei löytynyt",
                            message="Etsimääsi sivua tai harjoitusta ei ole olemassa."), 404
 
