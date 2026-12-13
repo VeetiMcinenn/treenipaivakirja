@@ -5,6 +5,7 @@ from datetime import date
 from flask import Flask
 from flask import abort, flash, redirect, render_template, request, session
 import classes
+import comments
 import config
 import workouts
 import users
@@ -199,11 +200,11 @@ def show_workout(workout_id):
     if not workout:
         abort(404)
     workout_classes = classes.get_classes(workout_id)
-    comments = workouts.get_comments(workout_id)
+    workout_comments = comments.get_comments(workout_id)
     likes = workouts.get_likes(workout_id)
     liked = workouts.has_liked(workout_id, session.get("user_id"))
     return render_template("show_workout.html", workout=workout, classes=workout_classes,
-                           comments=comments, likes=likes, liked=liked)
+                           comments=workout_comments, likes=likes, liked=liked)
 
 @app.route("/create_comment", methods=["POST"])
 def create_comment():
@@ -218,7 +219,7 @@ def create_comment():
         flash("VIRHE: kommentissa tulee olla 1–1000 merkkiä")
         return redirect("/workout/" + str(workout["id"]))
 
-    workouts.add_comment(workout["id"], session["user_id"], content)
+    comments.add_comment(workout["id"], session["user_id"], content)
     return redirect("/workout/" + str(workout["id"]))
 
 @app.route("/like_workout", methods=["POST"])
