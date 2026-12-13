@@ -41,3 +41,7 @@ CREATE TABLE likes (
     user_id INTEGER REFERENCES users,
     UNIQUE(workout_id, user_id)
 );
+
+CREATE INDEX idx_workouts_sent_at ON workouts (sent_at);
+CREATE INDEX idx_workouts_user ON workouts (user_id, sent_at);
+CREATE INDEX idx_comments_workout ON comments (workout_id);

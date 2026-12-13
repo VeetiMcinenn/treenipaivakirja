@@ -45,9 +45,11 @@ def remove_workout(workout_id):
     db.execute(sql, [workout_id])
 
 def find_workouts(query):
+    # LIKE '%...%' has to scan all workouts anyway, so the date index is
+    # not used here: going through it would only make the scan slower
     sql = """SELECT w.id, w.title, w.duration, w.distance, w.sent_at,
                     u.id user_id, u.username
-             FROM workouts w JOIN users u ON w.user_id = u.id
+             FROM workouts w NOT INDEXED JOIN users u ON w.user_id = u.id
              WHERE w.title LIKE ? OR w.description LIKE ?
              ORDER BY w.sent_at DESC, w.id DESC"""
     like = "%" + query + "%"
